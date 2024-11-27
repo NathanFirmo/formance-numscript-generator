@@ -1,0 +1,9 @@
+send [USD/2 100] (
+  source = {
+    max [USD/2 10] from @users:001:wallet allowing unbounded overdraft
+    @payments:001 allowing unbounded overdraft
+  }
+  destination = @orders:001
+)
+
+set_tx_meta("test", "Max allocation with overdraft")

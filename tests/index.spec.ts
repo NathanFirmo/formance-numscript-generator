@@ -222,4 +222,33 @@ describe('Formance Numscript Generator', () => {
 
     expect(script.trim()).toEqual(file.trim())
   })
+
+  test('Max allocation with overdraft', async () => {
+    const file = Buffer.from(
+      await readFile(
+        'tests/numscript-outputs/max-allocation-with-overdraft.txt'
+      )
+    ).toString()
+
+    const script = generateNumscript({
+      send: [
+        {
+          asset: 'USD/2',
+          amount: 100,
+          sources: [
+            {
+              account: 'users:001:wallet',
+              maxValue: 10,
+              overdraftLimit: 'UNBOUNDED',
+            },
+            { account: 'payments:001', overdraftLimit: 'UNBOUNDED' },
+          ],
+          destinations: [{ account: 'orders:001' }],
+        },
+      ],
+      txMeta: { test: 'Max allocation with overdraft' },
+    })
+
+    expect(script.trim()).toEqual(file.trim())
+  })
 })

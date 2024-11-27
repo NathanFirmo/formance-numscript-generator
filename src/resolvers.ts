@@ -1,27 +1,26 @@
 import { NumscriptTransaction, Send, Source } from './types'
 
 export const formatAccount = (source: Source, asset: string) => {
+  const overdraftLimit =
+    source.overdraftLimit === 'UNBOUNDED'
+      ? 'allowing unbounded overdraft'
+      : source.overdraftLimit === undefined
+        ? ''
+        : `allowing overdraft up to [${asset} ${source.overdraftLimit}]`
+
   if (source.maxValue !== undefined) {
-    return `max [${asset} ${source.maxValue}] from @${source.account}`
+    return `max [${asset} ${source.maxValue}] from @${source.account} ${overdraftLimit}`.trim()
   }
 
   if (source.fraction) {
-    return `${source.fraction} from @${source.account}`
+    return `${source.fraction} from @${source.account} ${overdraftLimit}`.trim()
   }
 
   if (source.remainder) {
-    return `remaining from @${source.account}`
+    return `remaining from @${source.account} ${overdraftLimit}`.trim()
   }
 
-  if (source.overdraftLimit === 'UNBOUNDED') {
-    return `@${source.account} allowing unbounded overdraft`
-  }
-
-  if (source.overdraftLimit !== undefined) {
-    return `@${source.account} allowing overdraft up to [${asset} ${source.overdraftLimit}]`
-  }
-
-  return `@${source.account}`
+  return `@${source.account} ${overdraftLimit}`.trim()
 }
 
 export const resolveSource = (tx: NumscriptTransaction['send'][0]) => {
